@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MessMate</title>
+  <link rel="stylesheet" href="./MessMate_files/style.css">
+  <link rel="stylesheet" href="./MessMate_files/responsive.css">
+  <link rel="stylesheet" href="./MessMate_files/all.min.css">
+</head>
+
+<body>
+
+  <!-- Navbar -->
+  <nav>
+    <h2>MessMate</h2>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="contact.html">Contact</a></li>
+      <li><a href="login.html" id="loginLink">Login</a></li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="#" id="logoutBtn" style="display:none;" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero Section -->
+  <section>
+    <h1>Find Affordable Homemade Food Near Your Hostel</h1>
+    <p>Discover trusted mess and homemade food services.</p>
+    <button onclick="window.location.href='dashboard.html'">Find Your Mess</button>
+  </section>
+
+  <!-- Search -->
+  <input type="text" id="searchInput" placeholder="Search mess services">
+  <button onclick="searchMess()">Search</button>
+
+  <!-- Categories -->
+  <section class="categories">
+    <h2 class="section-title">Popular Categories</h2>
+    <div class="category-container">
+      <div class="category-card">
+        <i class="fa-solid fa-house"></i>
+        <h3>Homemade Food</h3>
+        <p>Healthy homemade meals</p>
+      </div>
+      <div class="category-card">
+        <i class="fa-solid fa-bowl-food"></i>
+        <h3>Budget Mess</h3>
+        <p>Affordable student meals</p>
+      </div>
+      <div class="category-card">
+        <i class="fa-solid fa-heart"></i>
+        <h3>Healthy Diet</h3>
+        <p>Nutritious food plans</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Mess Cards -->
+  <section class="featured">
+    <h2 class="section-title">Featured Mess Providers</h2>
+    <div class="mess-container" id="messContainer">
+      <!-- Cards yahan Supabase se load honge -->
+      <p id="loadingMsg" style="text-align:center;">Loading mess providers...</p>
+    </div>
+  </section>
+
+  <!-- Why Choose Us -->
+  <section class="why">
+    <h2 class="section-title">Why Choose MessMate?</h2>
+    <div class="why-container">
+      <div class="why-card">
+        <h3>Affordable</h3>
+        <p>Budget-friendly food plans for students.</p>
+      </div>
+      <div class="why-card">
+        <h3>Homemade Food</h3>
+        <p>Healthy and hygienic meals.</p>
+      </div>
+      <div class="why-card">
+        <h3>Nearby Providers</h3>
+        <p>Find mess services near your hostel.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <h2 class="section-title">What Students Say</h2>
+    <div class="testimonial-container">
+      <div class="testimonial-card">
+        <h3>Rahul</h3>
+        <p>MessMate helped me find affordable homemade food.</p>
+      </div>
+      <div class="testimonial-card">
+        <h3>Priya</h3>
+        <p>Very useful for hostel students.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <h2>MessMate</h2>
+    <p>Affordable food solutions for students.</p>
+    <div class="socials">
+      <i class="fa-brands fa-instagram"></i>
+      <i class="fa-brands fa-facebook"></i>
+      <i class="fa-brands fa-twitter"></i>
+    </div>
+  </footer>
+
+  <!-- ✅ STEP 1: Supabase CDN — sabse pehle -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- ✅ STEP 2: Supabase initialize karo -->
+  <script>
+    // 👇 YAHAN APNA URL AUR KEY DAALO
+    const SUPABASE_URL = 'https://lctczavacxlsdoibkvwy.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxjdGN6YXZhY3hsc2RvaWJrdnd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkwODQyNjksImV4cCI6MjA5NDY2MDI2OX0.DTl5-2gX8Nv51GVSQeNss_2Nvly8QePf-s3-hAWmGiE';
+
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  </script>
+
+  <!-- ✅ STEP 3: Saari functions -->
+  <script>
+    // --- AUTH: Login/Logout check ---
+    async function checkAuth() {
+      const { data: { user } } = await db.auth.getUser();
+      if (user) {
+        document.getElementById('loginLink').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'inline';
+      }
+    }
+
+    async function logout() {
+      await db.auth.signOut();
+      alert('Logged out successfully!');
+      window.location.href = 'index.html';
+    }
+
+    // --- LOAD MESS CARDS FROM SUPABASE ---
+    async function loadMessProviders() {
+      const { data, error } = await db
+        .from('mess_providers')
+        .select('*')
+        .order('rating', { ascending: false });
+
+      const container = document.getElementById('messContainer');
+      const loadingMsg = document.getElementById('loadingMsg');
+
+      if (error) {
+        loadingMsg.textContent = 'Error loading mess providers. Check your Supabase keys.';
+        console.error(error);
+        return;
+      }
+
+      if (data.length === 0) {
+        loadingMsg.textContent = 'No mess providers found.';
+        return;
+      }
+
+      loadingMsg.style.display = 'none';
+
+      container.innerHTML = data.map((mess, index) => `
+        <div class="mess-card">
+          <img src="./MessMate_files/mess${(index % 6) + 1}.jpg" alt="${mess.name}">
+          <h3>${mess.name}</h3>
+          <p>${mess.type} • ₹${mess.price_per_month}/month</p>
+          <p>⭐ ${mess.rating}</p>
+          <button onclick="viewDetails('${mess.id}')">View Details</button>
+          <button onclick="subscribe('${mess.id}')">Subscribe</button>
+        </div>
+      `).join('');
+    }
+
+    // --- SEARCH ---
+    async function searchMess() {
+      const query = document.getElementById('searchInput').value.trim();
+
+      if (!query) {
+        loadMessProviders();
+        return;
+      }
+
+      const { data, error } = await db
+        .from('mess_providers')
+        .select('*')
+        .ilike('name', `%${query}%`);
+
+      const container = document.getElementById('messContainer');
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      if (data.length === 0) {
+        container.innerHTML = '<p style="text-align:center;">No results found for "' + query + '"</p>';
+        return;
+      }
+
+      container.innerHTML = data.map((mess, index) => `
+        <div class="mess-card">
+          <img src="./MessMate_files/mess${(index % 6) + 1}.jpg" alt="${mess.name}">
+          <h3>${mess.name}</h3>
+          <p>${mess.type} • ₹${mess.price_per_month}/month</p>
+          <p>⭐ ${mess.rating}</p>
+          <button onclick="viewDetails('${mess.id}')">View Details</button>
+          <button onclick="subscribe('${mess.id}')">Subscribe</button>
+        </div>
+      `).join('');
+    }
+
+    // --- SUBSCRIBE ---
+    async function subscribe(messId) {
+      const { data: { user } } = await db.auth.getUser();
+
+      if (!user) {
+        alert('Please login first to subscribe!');
+        window.location.href = 'login.html';
+        return;
+      }
+
+      const { error } = await db
+        .from('subscriptions')
+        .insert({ user_id: user.id, mess_id: messId });
+
+      if (error) {
+        if (error.code === '23505') {
+          alert('You are already subscribed to this mess!');
+        } else {
+          alert('Something went wrong: ' + error.message);
+        }
+      } else {
+        alert('Subscribed successfully! 🎉');
+      }
+    }
+
+    // --- VIEW DETAILS ---
+    function viewDetails(messId) {
+      alert('Details page coming soon!');
+    }
+
+    // --- Enter key se search ---
+    document.getElementById('searchInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') searchMess();
+    });
+
+    // --- Page load hone par run karo ---
+    checkAuth();
+    loadMessProviders();
+  </script>
+
+</body>
+</html>
